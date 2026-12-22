@@ -24,9 +24,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Siapkan Proyek Capacitor, Android & Custom Ikon
+      - name: Siapkan Proyek Capacitor & Android
         run: |
-          mkdir -p web_assets assets
+          mkdir -p web_assets
           cp -r www/* web_assets/ 2>/dev/null || true
           cp index.html manifest.json sw.js icon.png web_assets/ 2>/dev/null || true
           rm -rf www
@@ -38,17 +38,24 @@ jobs:
             "main": "index.js"
           }
           EOF
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "MathMaster SMA 12" "com.amandastudio.math12" --web-dir=web_assets
           npx cap add android
-
-          if [ -f "icon.png" ]; then
-            cp icon.png assets/icon-only.png
-            cp icon.png assets/icon-foreground.png
-            npx capacitor-assets generate --android --iconBackgroundColor '#1e3a8a'
-          fi
-
           npx cap sync android
+
+      - name: Pasang Custom Ikon AmandaStudio ke Android
+        run: |
+          if [ -f "icon.png" ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                convert icon.png -resize 192x192 "$dir/ic_launcher.png"
+                convert icon.png -resize 192x192 "$dir/ic_launcher_round.png"
+                convert icon.png -resize 192x192 "$dir/ic_launcher_foreground.png"
+              fi
+            done
+          fi
 
       - name: Buat Keystore Resmi AmandaStudio
         run: |
