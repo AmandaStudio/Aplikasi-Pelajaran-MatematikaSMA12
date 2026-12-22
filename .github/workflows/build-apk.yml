@@ -1,4 +1,4 @@
-name: Build Signed Release APK
+name: Build Signed Release APK with Custom Icon
 
 on:
   push:
@@ -24,9 +24,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Siapkan Proyek Capacitor & Android
+      - name: Siapkan Proyek Capacitor, Android & Custom Ikon
         run: |
-          mkdir -p web_assets
+          mkdir -p web_assets assets
           cp -r www/* web_assets/ 2>/dev/null || true
           cp index.html manifest.json sw.js icon.png web_assets/ 2>/dev/null || true
           rm -rf www
@@ -38,9 +38,16 @@ jobs:
             "main": "index.js"
           }
           EOF
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
           npx cap init "MathMaster SMA 12" "com.amandastudio.math12" --web-dir=web_assets
           npx cap add android
+
+          if [ -f "icon.png" ]; then
+            cp icon.png assets/icon-only.png
+            cp icon.png assets/icon-foreground.png
+            npx capacitor-assets generate --android --iconBackgroundColor '#1e3a8a'
+          fi
+
           npx cap sync android
 
       - name: Buat Keystore Resmi AmandaStudio
