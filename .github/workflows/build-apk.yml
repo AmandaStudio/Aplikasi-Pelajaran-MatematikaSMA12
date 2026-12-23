@@ -26,7 +26,23 @@ jobs:
 
       - name: Instal Capacitor & Buat Project Android
         run: |
-          npm install
+          if [ ! -f "package.json" ]; then
+            npm init -y
+          fi
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          
+          # Deteksi otomatis folder web (www atau folder utama)
+          if [ -d "www" ]; then
+            WEB_DIR="www"
+          else
+            mkdir -p www
+            cp -r *.html *.css *.js assets img images audio mp3 json 2>/dev/null www/ || true
+            WEB_DIR="www"
+          fi
+
+          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
+            npx cap init "Matematika SMA 12" "com.amandastudio.mtk12" --web-dir="$WEB_DIR"
+          fi
           npx cap add android
           npx cap sync android
 
